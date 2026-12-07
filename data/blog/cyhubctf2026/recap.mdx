@@ -1,0 +1,51 @@
+---
+authors: [varik]
+date: 2026-12-07
+tags: [CTF, Cyhub2026, PWN, AI]
+title: Cyhub CTF 2026 - When Agents Solve Every Task
+summary: How LLM agents changed our local CTF this year, and the challenges I built around real world exploit chains.
+images: ['/static/images/cyhubctf2026/og-cyhubctf2026.png']
+---
+
+# Cyhub CTF 2026
+
+We held our yearly local Cyhub CTF on December 5-6. This year was different from the previous ones. Agentic LLMs are now clever enough to solve almost any traditional CTF task, so we had two choices:
+
+1. Ban LLM usage. This would be very hard to control for hundreds of players, and some teams were playing remotely.
+2. Make harder challenges with long exploit chains.
+
+We chose the second one, but there was not a single task that agents running on frontier models didn't solve on their own. Players using DeepSeek or smaller models still had to do some steering. Frontier models like Mythos and GLM just one-shotted tasks that would take ~5-10 hours to solve manually for a player with decent pwn knowledge.
+
+Still, even though every player had access to any LLM they wanted, the top of the scoreboard looked almost the same as in the pre-LLM era. The only difference was that every one of the ~90 tasks we deployed got solved at least once.
+
+Some web challenges also had hidden decoys and prompt injection texts. A few autonomous agents took the bait. Some of them got stuck on endless tasks like "list all real numbers", and some leaked metadata about their players. That was fun to watch, haha.
+
+## My Challenges
+
+I prepared 5 tasks for this CTF. For the three pwn tasks I spent some time to make the exploit chains similar to real vulnerabilities, so players who are interested can analyze them and learn something useful about real world exploitation.
+
+Here is what each one replicates. If you want to try them yourself, skip to [Try It Yourself](#try-it-yourself).
+
+**PAC-MAN** is an aarch64 maze game that signs its pointers with ARM Pointer Authentication. To get the flag you chain a race condition and a use-after-free. The same mix shows up a lot in iOS and browser exploits, so it is good practice if you want to go deeper into binary exploitation.
+
+**bnakapwn** looks like a simple apartment listings website, but the bug is in the native code behind it. It follows the idea of the recent \*2shell bugs (HEIC-heist, Node2Shell, php2shell and others), where a request to a web app ends up as memory corruption and code execution. The chain itself is modeled on the CVE-2026-2005 Postgres RCE.
+
+**supportjs** is an iOS support chat app, modeled after the recent Telegram Animated Messages RCE chain. Inside it there is a QuickJS engine with CVE-2025-62494, a type confusion bug. It is a nice first step into browser exploitation, and it also shows why a JS engine inside an app needs a proper sandbox.
+
+The other two were **FaceControl**, a web/AI task with an LLM prompt injection, and **gushak**, a misc/reversing task.
+
+In the pwn tasks I set up the heap, structs and chains so the exploits are fully deterministic and don't depend on the target platform. In the real world you may struggle a bit with heap grooming before popping your shell.
+
+## Try It Yourself
+
+The challenges and solutions are open source in [this repo](https://github.com/var77/cyhubctf2026). The [Play without spoilers](https://github.com/var77/cyhubctf2026#play-without-spoilers) section of the main README shows how to run each challenge the way it ran during the CTF, and which files you got as a handout.
+
+To avoid spoilers:
+
+- Stop reading the README after that section. The challenge table below it gives away the bugs.
+- In the challenge folders open only `description.md`. The READMEs explain the full chain, `solve/` has the exploits, and even the source and Dockerfiles give hints.
+- Build quietly as the README says. The normal build logs show which files go into each image.
+
+If you already played, my advice is to read the source code, understand the vulnerabilities and try to exploit them manually, even if your agent solved them during the CTF.
+
+Happy hacking!
